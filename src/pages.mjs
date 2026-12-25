@@ -9,7 +9,7 @@ const kc = (n, lang) => { const s = String(n).replace(/(\d)(\d{3})$/, '$1 $2'); 
 const mapLink = p => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.street}, ${p.locality}`)}`;
 const mapEmbed = p => `https://maps.google.com/maps?q=${encodeURIComponent(`${p.street}, ${p.locality}`)}&z=16&output=embed`;
 
-const logoSvg = `<svg class="logo" viewBox="70 90 4975 950" role="img" aria-label="Hybnost"><path class="logo-mark" d="${logo.mark}"/><path class="logo-ink" transform="translate(0 ${logo.base})" d="${logo.ink}"/></svg>`;
+const logoSvg = `<svg class="logo" viewBox="0 296 ${logo.w} 106" role="img" aria-label="eFYZiOTERAPEUT"><path class="logo-ink" d="${logo.ink}"/><path class="logo-mark" d="${logo.teal}"/></svg>`;
 
 const nav = [
   ['sluzby-fyzioterapie', ['Fyzioterapie', 'Physiotherapy']],
@@ -21,12 +21,12 @@ const nav = [
 ];
 
 const ld = lang => JSON.stringify({
-  '@context': 'https://schema.org', '@type': 'Physiotherapy', '@id': c.SITE + '/#firma', name: 'Hybnost', legalName: c.firm.name,
+  '@context': 'https://schema.org', '@type': 'Physiotherapy', '@id': c.SITE + '/#firma', name: 'eFYZiOTERAPEUT', legalName: c.firm.name,
   url: c.SITE, telephone: c.firm.tel, email: c.firm.email, priceRange: '300–2 400 Kč', image: c.SITE + '/img/studio.webp',
   openingHours: 'Mo-Fr 10:00-20:00',
   address: { '@type': 'PostalAddress', streetAddress: c.places[0].street, postalCode: c.places[0].zip, addressLocality: c.places[0].locality, addressCountry: 'CZ' },
   geo: { '@type': 'GeoCoordinates', latitude: c.places[0].geo[0], longitude: c.places[0].geo[1] },
-  department: { '@type': 'SportsActivityLocation', name: 'Klub Hybnost', telephone: c.firm.tel, address: { '@type': 'PostalAddress', streetAddress: c.places[1].street, postalCode: c.places[1].zip, addressLocality: c.places[1].locality, addressCountry: 'CZ' } },
+  department: { '@type': 'SportsActivityLocation', name: 'eF Klub', telephone: c.firm.tel, address: { '@type': 'PostalAddress', streetAddress: c.places[1].street, postalCode: c.places[1].zip, addressLocality: c.places[1].locality, addressCountry: 'CZ' } },
   hasOfferCatalog: { '@type': 'OfferCatalog', name: T(lang)(['Služby', 'Services']), itemListElement: c.groups.flatMap(g => g.items).map(i => ({ '@type': 'Offer', price: i.price, priceCurrency: 'CZK', itemOffered: { '@type': 'Service', name: T(lang)(i.name) } })) },
 });
 
@@ -82,7 +82,7 @@ ${footer(t, L, lang)}
 `;
 }
 
-// Fotka v blobech: tvar je hotový už v HTML, JS ho jen rozhýbe. `ring` přidá kolem fotky vlnky klubu Hybnost.
+// Fotka v blobech: tvar je hotový už v HTML, JS ho jen rozhýbe. `ring` přidá kolem fotky vlnky eF Klubu.
 const box = ([x, y, x2, y2]) => `x="${x}" y="${y}" width="${x2 - x}" height="${y2 - y}"`;
 const frame = `${box(FRAME)} preserveAspectRatio="xMidYMid slice"`;
 const photoWindow = (root, file, alt, shape, { ring, shade, id = 'okno' } = {}) => `<svg class="window" data-window="${shape}" viewBox="0 0 1000 860" role="img" aria-label="${alt}">
@@ -125,7 +125,7 @@ const footer = (t, L, lang) => `<footer class="foot">
     </div>
   </div>
   <div class="wrap foot-end">
-    <p>© 2026 Hybnost. ${t(['Provozuje', 'Operated by'])} ${c.firm.name}</p>
+    <p>© 2026 ${c.firm.name}</p>
     <p><a href="${L('ochrana-udaju')}">${t(['Ochrana osobních údajů', 'Privacy policy'])}</a></p>
     <p>Made by <a href="https://tukastudio.cz" target="_blank" rel="noopener">Tukast</a></p>
   </div>
@@ -135,7 +135,7 @@ const reasonAlt = r => r.alt || c.groups.find(g => g.pose === r.pose).alt;
 
 /* ---------- Úvod ---------- */
 const home = o => shell({ ...o, slug: '', cls: 'p-home',
-  title: ['Hybnost: fyzioterapie, prevence a sport v Praze', 'Hybnost: physiotherapy, prevention and sport in Prague'],
+  title: ['eFYZiOTERAPEUT: fyzioterapie, prevence a sport v Praze', 'eFYZiOTERAPEUT: physiotherapy, prevention and sport in Prague'],
   desc: ['Fyzioterapie na Praze 10 a cvičení v malých skupinách na Praze 9. Více než 20 let praxe, bez doporučení od lékaře. Zavolejte +420 732 860 551.', 'Physiotherapy in Prague 10 and small-group exercise in Prague 9. Over 20 years of practice, no referral needed. Call +420 732 860 551.'],
   extraLd: `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: T(o.lang)(q), acceptedAnswer: { '@type': 'Answer', text: T(o.lang)(a) } })) })}</script>`,
   body: (L, root) => {
@@ -200,7 +200,7 @@ const home = o => shell({ ...o, slug: '', cls: 'p-home',
 
 <section class="club">
   <div class="club-text">
-    <h2>${t(['Klub Hybnost: cvičení pro šest lidí', 'Hybnost Club: exercise for six'])}</h2>
+    <h2>${t(['eF Klub: cvičení pro šest lidí', 'eF Club: exercise for six'])}</h2>
     <p>${t(['Fyzio jóga a kinezioterapie ve studiu ve Vysočanech. Skupinky jsou malé, aby fyzioterapeut stihl každého opravit. Od začátečníků po pokročilé.', 'Physio yoga and kinesiotherapy in our studio in Vysočany. Groups are small so the physiotherapist has time to correct everyone. From beginners to advanced.'])}</p>
     <dl>
       <div><dt>${t(['Lekce', 'Class'])}</dt><dd>${t(['45 minut', '45 minutes'])}</dd></div>
@@ -210,7 +210,7 @@ const home = o => shell({ ...o, slug: '', cls: 'p-home',
     <a class="more" href="${L('skupinove-lekce')}">${t(['Prohlédnout lekce', 'See the classes'])}</a>
   </div>
   ${edge(0)}
-  ${photoWindow(root, 'studio', t(['Studio klubu Hybnost: dřevěná podlaha, žebřiny, gymnastické míče', 'The Hybnost Club studio: wooden floor, wall bars, exercise balls']), 'c', { ring: true, id: 'klub' })}
+  ${photoWindow(root, 'studio', t(['Studio eF Klubu: dřevěná podlaha, žebřiny, gymnastické míče', 'The eF Club studio: wooden floor, wall bars, exercise balls']), 'c', { ring: true, id: 'klub' })}
 </section>
 
 <section class="exp">
@@ -248,7 +248,7 @@ const photoHero = (root, file, alt, shape, h1, lead, extra = '') => `<section cl
 </section>`;
 
 /* ---------- Služby ---------- */
-const service = g => o => shell({ ...o, slug: g.page, cls: 'p-service', title: g.title.map(x => `${x} | Hybnost`), desc: g.desc,
+const service = g => o => shell({ ...o, slug: g.page, cls: 'p-service', title: g.title.map(x => `${x} | eFYZiOTERAPEUT`), desc: g.desc,
   body: (L, root) => {
     const t = T(o.lang), rest = c.groups.filter(x => x !== g);
     return `${photoHero(root, g.pose, t(g.alt), 'bca'[c.groups.indexOf(g)], t(g.name), t(g.lead), `<a class="btn" href="${L('kontakt')}">${t(['Objednat se', 'Book a visit'])}</a>`)}
@@ -268,11 +268,11 @@ const service = g => o => shell({ ...o, slug: g.page, cls: 'p-service', title: g
 
 /* ---------- Cvičení ---------- */
 const club = o => shell({ ...o, slug: 'skupinove-lekce', cls: 'p-club',
-  title: ['Fyzio jóga a skupinové cvičení Praha 9 | Klub Hybnost', 'Physio yoga and group exercise in Prague 9 | Hybnost Club'],
-  desc: ['Fyzio jóga a kinezioterapie v klubu Hybnost ve Vysočanech. Nejvýš 6 lidí, 45 minut, 300 Kč za lekci při předplacení kurzu.', 'Physio yoga and kinesiotherapy at Hybnost Club in Vysočany. Six people at most, 45 minutes, CZK 300 per class with a prepaid course.'],
+  title: ['Fyzio jóga a skupinové cvičení Praha 9 | eF Klub', 'Physio yoga and group exercise in Prague 9 | eF Club'],
+  desc: ['Fyzio jóga a kinezioterapie v eF Klubu ve Vysočanech. Nejvýš 6 lidí, 45 minut, 300 Kč za lekci při předplacení kurzu.', 'Physio yoga and kinesiotherapy at eF Club in Vysočany. Six people at most, 45 minutes, CZK 300 per class with a prepaid course.'],
   body: (L, root) => {
     const t = T(o.lang);
-    return `${photoHero(root, 'skupina', t(c.reasons[4].alt), 'c', t(['Cvičení v klubu Hybnost', 'Exercise at Hybnost Club']), t(['Pro ty, kdo mají podobný cíl. Skupinky jsou malé, aby bylo možné vyhovět potřebám každého.', 'For people with a similar goal. Groups are small so that everyone’s needs can be met.']), `<a class="btn" href="${L('kontakt')}">${t(['Přihlásit se', 'Sign up'])}</a>`)}
+    return `${photoHero(root, 'skupina', t(c.reasons[4].alt), 'c', t(['Cvičení v eF Klubu', 'Exercise at eF Club']), t(['Pro ty, kdo mají podobný cíl. Skupinky jsou malé, aby bylo možné vyhovět potřebám každého.', 'For people with a similar goal. Groups are small so that everyone’s needs can be met.']), `<a class="btn" href="${L('kontakt')}">${t(['Přihlásit se', 'Sign up'])}</a>`)}
 <section class="offers wrap">
   ${c.classes.map(i => `<article id="${i.id}">
     <h2>${t(i.name)}</h2>
@@ -289,17 +289,17 @@ const club = o => shell({ ...o, slug: 'skupinove-lekce', cls: 'p-club',
     <p>${t(c.places[1].note)}</p>
     <a class="more" href="${mapLink(c.places[1])}" target="_blank" rel="noopener">${t(['Otevřít v mapách', 'Open in maps'])}</a>
   </div>
-  ${photoWindow(root, 'studio', t(['Studio klubu Hybnost: dřevěná podlaha, žebřiny, gymnastické míče', 'The Hybnost Club studio: wooden floor, wall bars, exercise balls']), 'c', { ring: true, id: 'klub' })}
+  ${photoWindow(root, 'studio', t(['Studio eF Klubu: dřevěná podlaha, žebřiny, gymnastické míče', 'The eF Club studio: wooden floor, wall bars, exercise balls']), 'c', { ring: true, id: 'klub' })}
 </section>`;
   } });
 
 /* ---------- O nás ---------- */
 const about = o => shell({ ...o, slug: 'o-nas', cls: 'p-about',
-  title: ['O nás: více než 20 let fyzioterapie | Hybnost', 'About us: over 20 years of physiotherapy | Hybnost'],
+  title: ['O nás: více než 20 let fyzioterapie | eFYZiOTERAPEUT', 'About us: over 20 years of physiotherapy | eFYZiOTERAPEUT'],
   desc: ['Více než 20 let praxe: FN Motol, Fakultní Thomayerova nemocnice, sportovní kluby. DNS, metoda Mojžíšové, terapie skolióz podle Schrothové.', 'Over 20 years of practice in Prague hospitals and sports clubs. DNS, Mojžíšová method, Schroth scoliosis therapy.'],
   body: (L, root) => {
     const t = T(o.lang);
-    return `${photoHero(root, 'studio', t(['Studio klubu Hybnost s dřevěnou podlahou a žebřinami', 'The Hybnost Club studio with a wooden floor and wall bars']), 'b', t(['Pohyb nás baví', 'We enjoy moving']), t(['Využíváme dlouholetých zkušeností ve fyzioterapii, abyste se uzdravili a vrátili k pohybu nebo sportu, který máte rádi. Specializované metody používáme i ke zlepšení kondice a jako doplněk tréninku.', 'We use long experience in physiotherapy to help you recover and return to the movement or sport you like. We also use specialised methods to improve fitness and complement training.']))}
+    return `${photoHero(root, 'studio', t(['Studio eF Klubu s dřevěnou podlahou a žebřinami', 'The eF Club studio with a wooden floor and wall bars']), 'b', t(['Pohyb nás baví', 'We enjoy moving']), t(['Využíváme dlouholetých zkušeností ve fyzioterapii, abyste se uzdravili a vrátili k pohybu nebo sportu, který máte rádi. Specializované metody používáme i ke zlepšení kondice a jako doplněk tréninku.', 'We use long experience in physiotherapy to help you recover and return to the movement or sport you like. We also use specialised methods to improve fitness and complement training.']))}
 <section class="exp">
   <div class="wrap">
     <h2>${t(['Více než 20 let praxe v nemocnicích i na sportovištích', 'Over 20 years of practice in hospitals and sports halls'])}</h2>
@@ -321,8 +321,8 @@ const about = o => shell({ ...o, slug: 'o-nas', cls: 'p-about',
 
 /* ---------- Kontakt ---------- */
 const contact = o => shell({ ...o, slug: 'kontakt', cls: 'p-contact',
-  title: ['Kontakt a objednání | Hybnost fyzioterapie Praha', 'Contact and booking | Hybnost physiotherapy Prague'],
-  desc: ['Objednejte se na +420 732 860 551 nebo info@e-fyzioterapeut.cz. Ordinace Chmelová 2920/6, Praha 10. Klub Hybnost, Čerpadlová 1034/2b, Praha 9.', 'Book on +420 732 860 551 or info@e-fyzioterapeut.cz. Clinic at Chmelová 2920/6, Prague 10. Hybnost Club at Čerpadlová 1034/2b, Prague 9.'],
+  title: ['Kontakt a objednání | eFYZiOTERAPEUT Praha', 'Contact and booking | eFYZiOTERAPEUT Prague'],
+  desc: ['Objednejte se na +420 732 860 551 nebo info@e-fyzioterapeut.cz. Ordinace Chmelová 2920/6, Praha 10. eF Klub Čerpadlová 1034/2b, Praha 9.', 'Book on +420 732 860 551 or info@e-fyzioterapeut.cz. Clinic at Chmelová 2920/6, Prague 10. eF Club at Čerpadlová 1034/2b, Prague 9.'],
   body: () => {
     const t = T(o.lang);
     return `<section class="hero plain"><div class="wrap">
@@ -340,7 +340,7 @@ const contact = o => shell({ ...o, slug: 'kontakt', cls: 'p-contact',
   } });
 
 const gdpr = o => shell({ ...o, slug: 'ochrana-udaju', cls: 'p-doc',
-  title: ['Ochrana osobních údajů | Hybnost', 'Privacy policy | Hybnost'],
+  title: ['Ochrana osobních údajů | eFYZiOTERAPEUT', 'Privacy policy | eFYZiOTERAPEUT'],
   desc: ['Jaké osobní údaje eFYZiOTERAPEUT s.r.o. zpracovává, proč a jaká máte práva.', 'What personal data eFYZiOTERAPEUT s.r.o. processes, why, and what your rights are.'],
   body: L => `<section class="hero plain"><div class="wrap"><h1>${T(o.lang)(['Ochrana osobních údajů', 'Privacy policy'])}</h1></div>${edge(2)}</section>
 <div class="doc wrap" lang="cs">${o.lang === 'en' ? '<p lang="en">This document is available in Czech only. Write to us and we will gladly explain anything in English.</p>' : ''}${privacy(L)}</div>` });

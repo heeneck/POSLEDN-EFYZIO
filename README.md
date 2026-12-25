@@ -1,6 +1,4 @@
-# Hybnost
-
-Web fyzioterapie Hybnost, provozuje eFYZiOTERAPEUT s.r.o.
+# eFYZiOTERAPEUT
 
 Statický web, česky v kořeni a anglicky v `/en`. Bez závislostí, stačí Node 18+.
 

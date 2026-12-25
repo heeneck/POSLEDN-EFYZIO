@@ -23,7 +23,7 @@ export const privacy = L => `<p>Platné od 1. ledna 2026</p>
     </ul>
 
     <h3>Zdravotní dokumentace</h3>
-    <p>V rámci fyzioterapeutické péče a skupinových lekcí (fyzio jóga, klub Hybnost) vedeme zdravotní záznamy nezbytné pro diagnostiku a vedení terapie. Jedná se o citlivé osobní údaje ve smyslu čl. 9 GDPR, zpracovávané za účelem poskytování zdravotní péče. Nejsme smluvním poskytovatelem žádné zdravotní pojišťovny – vaše zdravotní záznamy zdravotním pojišťovnám neposkytujeme ani nesdílíme s jinými poskytovateli zdravotní péče, pokud k tomu nedáte výslovný souhlas nebo to nevyžaduje zákon.</p>
+    <p>V rámci fyzioterapeutické péče a skupinových lekcí (fyzio jóga, eF Klub) vedeme zdravotní záznamy nezbytné pro diagnostiku a vedení terapie. Jedná se o citlivé osobní údaje ve smyslu čl. 9 GDPR, zpracovávané za účelem poskytování zdravotní péče. Nejsme smluvním poskytovatelem žádné zdravotní pojišťovny – vaše zdravotní záznamy zdravotním pojišťovnám neposkytujeme ani nesdílíme s jinými poskytovateli zdravotní péče, pokud k tomu nedáte výslovný souhlas nebo to nevyžaduje zákon.</p>
 
     <h3>Technické údaje webu</h3>
     <p>Při návštěvě webu může být automaticky zaznamenána IP adresa, typ prohlížeče a navštívené stránky za účelem zajištění technické funkčnosti. Písma jsou uložená přímo na našem webu. Na stránce Kontakt si můžete kliknutím zobrazit mapu Google (Google Ireland Ltd.); teprve tehdy je vaše IP adresa předána serverům Google.</p>
