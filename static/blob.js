@@ -1,6 +1,6 @@
 /* Bloby: seznam kruhů [x, y, r] → jeden hladký obrys, ve kterém se blízké kruhy slévají.
    Stejnou funkci volá build (statický tvar bez JS) i prohlížeč (pohyb). */
-export function blob(balls, w, h, level = 1, cells = 60, surface) {
+export function blob(balls, w, h, level = 1, cells = 60, surface, walls) {
   const pad = 12, s = Math.max(w, h) / cells, nx = Math.ceil(w / s) + 2 * pad, ny = Math.ceil(h / s) + 2 * pad;
   const F = new Float32Array((nx + 1) * (ny + 1)), id = (i, j) => j * (nx + 1) + i;
   for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
@@ -9,6 +9,9 @@ export function blob(balls, w, h, level = 1, cells = 60, surface) {
       const q = r * r / ((x - bx) ** 2 + (y - by) ** 2 + 1e-3); f += q * Math.sqrt(q);
     }
     if (surface && j && i && i < nx) f += (surface(x) + 60) ** 3 / Math.max(1, y + 60) ** 3;   // hladina, do které se kapky vpíjejí
+    if (walls) {                                        // u kraje fotky pole mizí, obrys se o něj opře a nikdy ho nepřejede
+      const d = Math.min(1, Math.max(0, Math.min(x - walls[0], walls[2] - x, y - walls[1], walls[3] - y) / 36)); f *= d * d * (3 - 2 * d);
+    }
     F[id(i, j)] = f - level;
   }
   // průsečíky na hranách mřížky, spojené do smyček
@@ -72,6 +75,10 @@ export const WINDOWS = {
   b: [[480, 450, 262], [780, 330, 200], [730, 690, 150], [210, 650, 112], [215, 170, 78], [960, 590, 54], [500, 60, 40], [410, 815, 46]],
   c: [[620, 480, 255], [340, 330, 188], [850, 260, 138], [350, 700, 118], [95, 520, 62], [620, 95, 62], [905, 760, 74], [120, 130, 40]],
 };
+
+/* Obrys okna. Level 1 je fotka (sahá od -60, -50 do 1060, 910), nižší level vlnky kolem ní. */
+export const FRAME = [-60, -50, 1060, 910], RING = [-160, -160, 1160, 1020];
+export const windowPath = (balls, level = 1) => blob(balls, 1000, 860, level, 60, null, level < 1 ? RING : FRAME);
 
 /* Kapky na fotkách v rozcestníku: sedí na páteři nebo kloubu, o který jde (rám 1150 × 1000). */
 export const POSES = {

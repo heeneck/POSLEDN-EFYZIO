@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import * as c from './content.mjs';
 import { privacy } from './privacy.mjs';
-import { blob, STAGE, EDGES, WINDOWS, POSES } from '../static/blob.js';
+import { blob, windowPath, FRAME, RING, STAGE, EDGES, WINDOWS, POSES } from '../static/blob.js';
 
 const logo = JSON.parse(readFileSync(new URL('./logo.json', import.meta.url)));
 const T = lang => pair => (Array.isArray(pair) ? pair[lang === 'en' ? 1 : 0] : pair);
@@ -62,11 +62,13 @@ function shell({ slug, title, desc, body, lang, html, link, cls = '', extraLd = 
 <a class="skip" href="#obsah">${t(['Přeskočit na obsah', 'Skip to content'])}</a>
 <header class="head">
   <a class="head-logo" href="${L('')}">${logoSvg}</a>
+  <div class="bar">
   <nav id="menu" aria-label="${t(['Hlavní menu', 'Main menu'])}">
     ${nav.map(([s, n]) => `<a href="${L(s)}"${s === slug ? ' aria-current="page"' : ''}>${t(n)}</a>`).join('\n    ')}
-    <a class="lang" href="${other}" hreflang="${lang === 'en' ? 'cs' : 'en'}" lang="${lang === 'en' ? 'cs' : 'en'}">${lang === 'en' ? 'Česky' : 'English'}</a>
+    <a class="lang" href="${other}" hreflang="${lang === 'en' ? 'cs' : 'en'}" lang="${lang === 'en' ? 'cs' : 'en'}"><span class="short" aria-hidden="true">${lang === 'en' ? 'CZ' : 'EN'}</span><span class="long">${lang === 'en' ? 'Česky' : 'English'}</span></a>
   </nav>
   ${slug === 'kontakt' ? `<a class="btn head-cta" href="tel:${c.firm.tel}">${t(['Zavolat', 'Call'])}</a>` : `<a class="btn head-cta" href="${L('kontakt')}">${t(['Objednat se', 'Book a visit'])}</a>`}
+  </div>
   <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
 </header>
 <main id="obsah">
@@ -81,17 +83,18 @@ ${footer(t, L, lang)}
 }
 
 // Fotka v blobech: tvar je hotový už v HTML, JS ho jen rozhýbe. `ring` přidá kolem fotky vlnky eF Klubu.
-const frame = 'x="-60" y="-50" width="1120" height="960" preserveAspectRatio="xMidYMid slice"';
+const box = ([x, y, x2, y2]) => `x="${x}" y="${y}" width="${x2 - x}" height="${y2 - y}"`;
+const frame = `${box(FRAME)} preserveAspectRatio="xMidYMid slice"`;
 const photoWindow = (root, file, alt, shape, { ring, shade, id = 'okno' } = {}) => `<svg class="window" data-window="${shape}" viewBox="0 0 1000 860" role="img" aria-label="${alt}">
-      ${ring ? `<clipPath id="${id}-v"><path data-level=".42" d="${blob(WINDOWS[shape], 1000, 860, .42)}"/></clipPath>
-      <image href="${root}img/vlnky.svg" x="-160" y="-160" width="1320" height="1180" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}-v)"/>` : ''}
-      <clipPath id="${id}"><path data-level="1" d="${blob(WINDOWS[shape], 1000, 860)}"/></clipPath>
+      ${ring ? `<clipPath id="${id}-v"><path data-level=".42" d="${windowPath(WINDOWS[shape], .42)}"/></clipPath>
+      <image href="${root}img/vlnky.svg" ${box(RING)} preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}-v)"/>` : ''}
+      <clipPath id="${id}"><path data-level="1" d="${windowPath(WINDOWS[shape])}"/></clipPath>
       <image href="${root}img/${file}.webp" ${frame} clip-path="url(#${id})"/>
       ${shade ? `<linearGradient id="stin"><stop stop-color="#003b4a" stop-opacity=".9"/><stop offset=".5" stop-color="#003b4a" stop-opacity="0"/></linearGradient>
-      <rect x="-60" y="-50" width="1120" height="960" fill="url(#stin)" clip-path="url(#${id})"/>` : ''}
+      <rect ${box(FRAME)} fill="url(#stin)" clip-path="url(#${id})"/>` : ''}
     </svg>`;
 // Malé okno bez pohybu (ceník, odkazy na další služby)
-const miniWindow = (root, file, shape, id) => `<svg class="mini" viewBox="0 0 1000 860" aria-hidden="true"><clipPath id="${id}"><path d="${blob(WINDOWS[shape], 1000, 860)}"/></clipPath><image href="${root}img/${file}.webp" ${frame} clip-path="url(#${id})"/></svg>`;
+const miniWindow = (root, file, shape, id) => `<svg class="mini" viewBox="0 0 1000 860" aria-hidden="true"><clipPath id="${id}"><path d="${windowPath(WINDOWS[shape])}"/></clipPath><image href="${root}img/${file}.webp" ${frame} clip-path="url(#${id})"/></svg>`;
 
 // Stékající hrana sekce
 const edges = EDGES.map(([level, drops]) => blob(drops, 1440, 170, 1, 240, level));
@@ -139,7 +142,7 @@ const home = o => shell({ ...o, slug: '', cls: 'p-home',
     const t = T(o.lang);
     return `<section class="hero">
   <div class="hero-in">
-    <h1>${t(['Rozhýbeme<br>vás', 'Let’s get<br>you moving'])}</h1>
+    <h1>${t(['Zpátky<br>v&nbsp;pohybu', 'Back in<br>motion'])}</h1>
     <p>${t(['Fyzioterapie, prevence a sport na Praze 10. Cvičení v malých skupinách na Praze 9. Doporučení od lékaře nepotřebujete.', 'Physiotherapy, prevention and sport in Prague 10. Small-group exercise in Prague 9. No referral needed.'])}</p>
     <div class="acts"><a class="btn" href="${L('kontakt')}">${t(['Objednat se', 'Book a visit'])}</a><a class="more" href="#vyber">${t(['Vybrat službu', 'Choose a service'])}</a></div>
     ${photoWindow(root, 'uraz', t(c.reasons[1].alt || c.groups[0].alt), 'a', { shade: true })}

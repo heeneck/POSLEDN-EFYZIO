@@ -1,62 +1,76 @@
-import { blob, pill, WINDOWS, POSES } from './blob.js';
+import { blob, windowPath, pill, FRAME, WINDOWS, POSES } from './blob.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const outQuart = u => 1 - (1 - u) ** 4;
 
-/* ---------- Úvod: fotka v blobech. Slijí se při načtení, reagují na kurzor a dají se tahat. ---------- */
+/* ---------- Úvod: fotka v blobech. Slijí se při načtení, natahují se za kurzorem a dají se tahat. ---------- */
 document.querySelectorAll('[data-window]').forEach(svg => {
-  const W = 1000, H = 860, paths = [...svg.querySelectorAll('path[data-level]')];
-  const home = WINDOWS[svg.dataset.window];
-  const b = home.map(([x, y, r]) => ({ x, y, r, hx: x, hy: y, hr: r, vx: 0, vy: 0 }));
-  const cur = { x: 0, y: 0, r: 0, tr: 0 };
+  const paths = [...svg.querySelectorAll('path[data-level]')], REACH = 150, SIZE = 54;
+  const b = WINDOWS[svg.dataset.window].map(([x, y, r]) => ({ x, y, r, hx: x, hy: y, vx: 0, vy: 0 }));
+  const ptr = { on: false, cx: 0, cy: 0, x: 0, y: 0 }, tip = { x: 0, y: 0, r: 0, vx: 0, vy: 0 };
   let held = null, grip = [0, 0], raf = 0, last = 0;
 
+  const inside = (o, r) => [clamp(o.x, FRAME[0] + r + 14, FRAME[2] - r - 14), clamp(o.y, FRAME[1] + r + 14, FRAME[3] - r - 14), r];
   const draw = () => {
-    // kapka nesmí vyjet za okraj fotky, jinak by měla rovnou hranu
-    const list = b.map(o => [clamp(o.x, o.r - 50, 1050 - o.r), clamp(o.y, o.r - 40, 900 - o.r), o.r]);
-    if (cur.r > 6) list.push([cur.x, cur.y, cur.r]);
-    paths.forEach(p => p.setAttribute('d', blob(list, W, H, +p.dataset.level)));
+    const list = b.map(o => inside(o, o.r));
+    if (tip.r > 4) list.push(inside(tip, tip.r));
+    paths.forEach(p => p.setAttribute('d', windowPath(list, +p.dataset.level)));
   };
+  const spring = (o, tx, ty, k, c, dt) => {
+    o.vx += ((tx - o.x) * k - o.vx * c) * dt; o.vy += ((ty - o.y) * k - o.vy * c) * dt;
+    o.x += o.vx * dt; o.y += o.vy * dt;
+    return Math.abs(o.vx) + Math.abs(o.vy) > 1.5 || Math.hypot(tx - o.x, ty - o.y) > .6;
+  };
+  const gap = (o, p) => Math.hypot(p.x - o.x, p.y - o.y) - o.r;
+  const nearest = p => b.reduce((m, o) => (gap(o, p) < gap(m, p) ? o : m));
   const tick = now => {
     const dt = Math.min(.032, (now - last) / 1000 || .016); last = now;
-    let busy = Math.abs(cur.tr - cur.r) > .5;
-    cur.r += (cur.tr - cur.r) * Math.min(1, dt * 9);
+    let busy = false;
     for (const o of b) {
-      const isHeld = o === held;
-      let tx = isHeld ? cur.x + grip[0] : o.hx, ty = isHeld ? cur.y + grip[1] : o.hy;
-      if (!isHeld && cur.tr) {                                  // kapky se ke kurzoru lehce naklánějí
-        const dx = cur.x - o.hx, dy = cur.y - o.hy, d = Math.hypot(dx, dy) || 1, pull = 34 * Math.exp(-d / 420) * (300 / (o.hr + 130));
-        tx += dx / d * Math.min(pull, d / 2); ty += dy / d * Math.min(pull, d / 2);
+      if (o === held) { busy = spring(o, ptr.x + grip[0], ptr.y + grip[1], 210, 27, dt) || busy; continue; }
+      let tx = o.hx, ty = o.hy;
+      if (ptr.on && !held) {                                     // bloby se ke kurzoru lehce naklánějí
+        const dx = ptr.x - o.hx, dy = ptr.y - o.hy, d = Math.hypot(dx, dy) || 1, pull = Math.min(d / 2, 34 * Math.exp(-d / 420) * (300 / (o.r + 130)));
+        tx += dx / d * pull; ty += dy / d * pull;
       }
-      const k = isHeld ? 210 : 46, c = isHeld ? 27 : 9;
-      o.vx += ((tx - o.x) * k - o.vx * c) * dt; o.vy += ((ty - o.y) * k - o.vy * c) * dt;
-      o.x += o.vx * dt; o.y += o.vy * dt;
-      if (Math.abs(o.vx) + Math.abs(o.vy) > 1.5 || Math.hypot(tx - o.x, ty - o.y) > .6) busy = true;
+      busy = spring(o, tx, ty, 46, 9, dt) || busy;
     }
+    // výběžek za kurzorem: vyteče z nejbližšího blobu, a když je kurzor moc daleko, zase se do něj vrátí
+    const host = nearest(ptr.on ? ptr : tip), g = gap(host, ptr), reach = ptr.on && !held && g < REACH;
+    const to = reach ? SIZE * Math.min(1, (REACH - g) / 70) : 0;
+    if (reach && tip.r < 4) { const u = Math.min(1, host.r * .7 / (g + host.r)); tip.x = host.x + (ptr.x - host.x) * u; tip.y = host.y + (ptr.y - host.y) * u; tip.vx = tip.vy = 0; }
+    if (reach || tip.r > 1) busy = spring(tip, reach ? ptr.x : host.x, reach ? ptr.y : host.y, reach ? 190 : 90, reach ? 24 : 17, dt) || busy;
+    tip.r += (to - tip.r) * Math.min(1, dt * (reach ? 11 : 7));
+    if (Math.abs(to - tip.r) > .4) busy = true; else tip.r = to;
     draw();
     raf = busy || held ? requestAnimationFrame(tick) : 0;
   };
   const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); cur.x = p.x; cur.y = p.y; };
+  const locate = () => { const p = new DOMPoint(ptr.cx, ptr.cy).matrixTransform(svg.getScreenCTM().inverse()); ptr.x = p.x; ptr.y = p.y; };
+  const at = e => { ptr.cx = e.clientX; ptr.cy = e.clientY; locate(); };
+  const grabbable = () => b.filter(o => gap(o, ptr) < o.r * .15).sort((p, q) => p.r - q.r)[0];
 
-  if (!still.matches) {                                          // kapky přitečou z rozptylu a slijí se
+  if (!still.matches) {                                          // bloby přitečou z rozptylu a slijí se
     b.forEach((o, i) => { const a = i * 2.4; o.x = 500 + (o.hx - 500) * 1.5 + Math.cos(a) * 90; o.y = 430 + (o.hy - 430) * 1.5 + Math.sin(a) * 90; });
     draw();
     new IntersectionObserver((e, io) => { if (e.some(x => x.isIntersecting)) { io.disconnect(); wake(); } }, { threshold: .15 }).observe(svg);
   }
   const area = svg.closest('section');
   area.addEventListener('pointermove', e => {
-    if (still.matches && !held) return;
     if (!held && e.pointerType !== 'mouse') return;
-    at(e); cur.tr = held ? 0 : 58; wake();
+    at(e); svg.classList.toggle('can-grab', !!grabbable());
+    if (still.matches && !held) return;
+    ptr.on = e.pointerType === 'mouse'; wake();
   });
-  area.addEventListener('pointerleave', () => { cur.tr = 0; wake(); });
+  const leave = () => { if (ptr.on) { ptr.on = false; wake(); } };
+  area.addEventListener('pointerleave', leave);
+  addEventListener('scroll', () => { if (ptr.on) { locate(); wake(); } }, { passive: true });   // stránka ujela pod stojícím kurzorem
   svg.addEventListener('pointerdown', e => {
     at(e);
-    const hit = b.filter(o => Math.hypot(o.x - cur.x, o.y - cur.y) < o.r * 1.25).sort((p, q) => p.r - q.r)[0];
+    const hit = grabbable();
     if (!hit) return;
-    held = hit; grip = [hit.x - cur.x, hit.y - cur.y]; cur.tr = 0;
+    held = hit; grip = [hit.x - ptr.x, hit.y - ptr.y];
     svg.setPointerCapture(e.pointerId); svg.classList.add('is-held'); wake();
   });
   const drop = () => { held = null; svg.classList.remove('is-held'); wake(); };
