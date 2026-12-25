@@ -1,4 +1,20 @@
 {
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "dist",
+  "framework": null,
+  "installCommand": "",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/sluzby", "destination": "/#sluzby", "permanent": true },
+    { "source": "/cenik", "destination": "/#sluzby", "permanent": true },
+    { "source": "/fyzioterapie", "destination": "/sluzby-fyzioterapie", "permanent": true },
+    { "source": "/prevence", "destination": "/sluzby-prevence", "permanent": true },
+    { "source": "/sport", "destination": "/sluzby-sport", "permanent": true },
+    { "source": "/joga", "destination": "/skupinove-lekce", "permanent": true },
+    { "source": "/cookies", "destination": "/ochrana-udaju", "permanent": true }
+  ],
+  "headers": [
+    { "source": "/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
 }

@@ -1,50 +1,17 @@
-# eFYZiOTERAPEUT — web v3
+# eFYZiOTERAPEUT
 
-Výsledná verze webu po zapracování klientských připomínek (červen 2026).
+Statický web, česky v kořeni a anglicky v `/en`. Bez závislostí, stačí Node 18+.
 
-## Co bylo změněno oproti v2
+- `npm run build` sestaví web do `dist/` (čisté adresy, takhle ho staví Vercel).
+- `npm run preview` sestaví verzi s odkazy na `.html` a spustí ji lokálně.
 
-- Nadpisy karet na stránkách Služeb → modré (`var(--teal)`)
-- Skupinové lekce — intro sekce → tmavé pozadí (`var(--teal-bg)`)
-- O nás — odstraněn duplicitní nadpis, přidáno logo, větší zobrazení
-- O nás — oprava ořezu fotografie (`object-position: center`)
-- CTA band „Pojďme začít společně" — text a tlačítko blíž u sebe
-- Všechny mapové linky → Google Maps (Chmelová + Čerpadlová)
-- Footer: TukaStudio → Tukast
+## Kde co je
 
-## TODO
+- `src/content.mjs`: texty, ceny, adresy, telefon. Každý text je dvojice `[česky, anglicky]`.
+- `src/pages.mjs`: šablony stránek.
+- `src/privacy.mjs`: zásady ochrany osobních údajů.
+- `static/blob.js`: tvar blobů. `WINDOWS` jsou okna do fotek v úvodu, `POSES` kapky na fotkách v rozcestníku.
+- `static/site.js`: pohyb blobů, rozcestník, menu, mapy.
+- `static/style.css`: barvy, písmo a rozměry jsou nahoře v `:root`.
 
-- [ ] Google Analytics — přidat GA4 Measurement ID (`G-XXXXXXXXXX`) do všech stránek
-
-## Struktura
-
-```
-index.html              — homepage
-o-nas.html              — o nás
-kontakt.html            — kontakt + mapy
-ochrana-udaju.html      — GDPR / ochrana osobních údajů
-sluzby-fyzioterapie.html
-sluzby-prevence.html
-sluzby-sport.html
-skupinove-lekce.html
-assets/
-  photos/               — fotografie
-  icons/                — ikony hodnot
-  efyziologo.png        — logo (nav + hero)
-  efyziologo.svg        — logo (vektorové)
-vercel.json             — Vercel konfigurace
-```
-
-## Deploy
-
-Live na: https://efyziof.vercel.app
-
-Příkaz pro nový deploy:
-```bash
-cd "finalinal efyziiiik"
-npx vercel deploy --prod --yes
-```
-
-## Vytvořeno
-
-Tukast — tukastudio.cz
+Písma Anybody a Instrument Sans jsou uložená v `static/fonts` (licence OFL).
