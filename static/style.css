@@ -8,7 +8,7 @@
 :root {
   --teal: #006e89;       /* barva páteře v logu */
   --deep: #003b4a;
-  --pale: #c6dddf;       /* světlá z vlnek klubu Ohyb */
+  --pale: #c6dddf;       /* světlá z vlnek klubu Hybnost */
   --ink: #16262b;
   --soft: #4a5d63;
   --white: #fff;
@@ -65,7 +65,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- Hlavička: logo a jedna kapsle s odkazy, stejná jako spodní lišta na mobilu ---------- */
 .head { position: absolute; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s2) var(--gap); color: var(--white); --ink-logo: var(--white); --mark: var(--white); }
 .head-logo { flex: none; border-radius: 4px; }
-.logo { width: 5.5rem; height: auto; overflow: visible; }
+.logo { width: 9.25rem; height: auto; overflow: visible; }
 .logo-ink { fill: var(--ink-logo); } .logo-mark { fill: var(--mark); fill-rule: evenodd; }
 .bar { display: flex; align-items: center; padding: 3px; border-radius: 99px; background: var(--white); color: var(--ink); --focus: var(--teal); }
 .head nav { display: flex; align-items: center; padding-right: var(--s1); }
@@ -80,7 +80,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* po odscrollování: všechno v jedné kapsli */
 .head.is-float { position: fixed; inset: .75rem 0 auto; width: fit-content; margin-inline: auto; padding: 0 0 0 var(--s3); border-radius: 99px; background: var(--white); color: var(--ink); --ink-logo: var(--ink); --mark: var(--teal); --focus: var(--teal); box-shadow: 0 6px 24px rgb(0 40 50 / .2); transform: translateY(calc(-100% - 2rem)); visibility: hidden; transition: transform var(--base) var(--out), visibility 0s var(--base); }
 .head.is-float.is-shown, .head.is-float:focus-within { transform: none; visibility: visible; transition-delay: 0s; }
-.head.is-float .logo { width: 4.25rem; }
+.head.is-float .logo { width: 7.25rem; }
 
 /* ---------- Úvod ---------- */
 .hero { background: var(--teal); color: var(--white); position: relative; z-index: 2; overflow-x: clip; fill: var(--teal); }

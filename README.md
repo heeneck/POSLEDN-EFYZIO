@@ -1,6 +1,6 @@
-# Ohyb
+# Hybnost
 
-Web fyzioterapie Ohyb, provozuje eFYZiOTERAPEUT s.r.o.
+Web fyzioterapie Hybnost, provozuje eFYZiOTERAPEUT s.r.o.
 
 Statický web, česky v kořeni a anglicky v `/en`. Bez závislostí, stačí Node 18+.
 
