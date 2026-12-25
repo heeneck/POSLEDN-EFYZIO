@@ -197,6 +197,27 @@ burger.addEventListener('click', () => menu(!head.classList.contains('is-open'))
 addEventListener('keydown', e => { if (e.key === 'Escape' && head.classList.contains('is-open')) { menu(false); burger.focus(); } });
 head.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => menu(false)));
 
+/* Kapka pod odkazy: stojí pod aktuální stránkou a přeteče pod odkaz, na který ukazujete */
+const links = head.querySelector('nav'), drops = links.querySelectorAll('.drop'), current = links.querySelector('[aria-current]');
+let under = null;
+const flow = a => {
+  const jump = !under;                       // odnikud se kapka neslévá, rovnou se objeví
+  under?.classList.remove('is-under'); under = a; a?.classList.add('is-under');
+  drops.forEach(d => {
+    if (!a) { d.style.opacity = 0; return; }
+    if (jump) d.style.transition = 'none';
+    d.style.width = `${a.offsetWidth}px`; d.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+    if (jump) { d.offsetWidth; d.style.transition = ''; }
+    d.style.opacity = 1;
+  });
+};
+links.classList.add('has-drop');
+links.querySelectorAll('a').forEach(a => { a.addEventListener('pointerenter', () => flow(a)); a.addEventListener('focus', () => flow(a)); });
+links.addEventListener('pointerleave', () => flow(current));
+links.addEventListener('focusout', e => { if (!links.contains(e.relatedTarget)) flow(current); });
+const settle = () => { under?.classList.remove('is-under'); under = null; flow(current); };
+addEventListener('resize', settle); document.fonts.ready.then(settle);
+
 /* ---------- Mapy se načtou až na kliknutí (do té doby nic neodchází Googlu) ---------- */
 document.querySelectorAll('[data-map]').forEach(b => b.addEventListener('click', () => {
   const f = document.createElement('iframe');

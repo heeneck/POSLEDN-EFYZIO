@@ -11,6 +11,9 @@ const mapEmbed = p => `https://maps.google.com/maps?q=${encodeURIComponent(`${p.
 
 const logoSvg = `<svg class="logo" viewBox="0 296 ${logo.w} 106" role="img" aria-label="eFYZiOTERAPEUT"><path class="logo-ink" d="${logo.ink}"/><path class="logo-mark" d="${logo.teal}"/></svg>`;
 
+// Stékající spodní hrana hlavičky, stejné kapky jako mezi sekcemi
+const drip = blob([[236, 13, 12], [276, 6, 12], [648, 12, 10], [684, 5, 9], [996, 19, 9], [1136, 7, 17], [1178, 4, 11]], 1440, 40, 1, 360, x => 5 + 3 * Math.sin(x / 130));
+
 const nav = [
   ['sluzby-fyzioterapie', ['Fyzioterapie', 'Physiotherapy']],
   ['sluzby-prevence', ['Prevence', 'Prevention']],
@@ -66,10 +69,12 @@ function shell({ slug, title, desc, body, lang, html, link, cls = '', extraLd = 
   <nav id="menu" aria-label="${t(['Hlavní menu', 'Main menu'])}">
     ${nav.map(([s, n]) => `<a href="${L(s)}"${s === slug ? ' aria-current="page"' : ''}>${t(n)}</a>`).join('\n    ')}
     <a class="lang" href="${other}" hreflang="${lang === 'en' ? 'cs' : 'en'}" lang="${lang === 'en' ? 'cs' : 'en'}"><span class="short" aria-hidden="true">${lang === 'en' ? 'CZ' : 'EN'}</span><span class="long">${lang === 'en' ? 'Česky' : 'English'}</span></a>
+    <i class="drop" aria-hidden="true"></i><i class="drop" aria-hidden="true"></i>
   </nav>
   ${slug === 'kontakt' ? `<a class="btn head-cta" href="tel:${c.firm.tel}">${t(['Zavolat', 'Call'])}</a>` : `<a class="btn head-cta" href="${L('kontakt')}">${t(['Objednat se', 'Book a visit'])}</a>`}
   </div>
   <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
+  <svg class="drip" viewBox="0 0 1440 40" aria-hidden="true"><path d="${drip}"/></svg>
 </header>
 <main id="obsah">
 ${body(L, root)}
