@@ -1,4 +1,4 @@
-import { blob, WINDOWS, POSES } from './blob.js';
+import { blob, pill, WINDOWS, POSES } from './blob.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -42,7 +42,8 @@ document.querySelectorAll('[data-window]').forEach(svg => {
 
   if (!still.matches) {                                          // kapky přitečou z rozptylu a slijí se
     b.forEach((o, i) => { const a = i * 2.4; o.x = 500 + (o.hx - 500) * 1.5 + Math.cos(a) * 90; o.y = 430 + (o.hy - 430) * 1.5 + Math.sin(a) * 90; });
-    draw(); wake();
+    draw();
+    new IntersectionObserver((e, io) => { if (e.some(x => x.isIntersecting)) { io.disconnect(); wake(); } }, { threshold: .15 }).observe(svg);
   }
   const area = svg.closest('section');
   area.addEventListener('pointermove', e => {
@@ -83,6 +84,62 @@ if (pick) {
     flow(POSES[it.dataset.pose]);
   }));
 }
+
+/* ---------- Ceník: zvýraznění přeteče z řádku na řádek ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const underlay = el => {
+  const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+  svg.setAttribute('class', 'flow'); svg.setAttribute('aria-hidden', 'true'); svg.append(path); el.prepend(svg); el.classList.add('has-flow');
+  return path;
+};
+document.querySelectorAll('[data-flowhover]').forEach(box => {
+  const path = underlay(box), N = 30, b = Array.from({ length: N }, () => ({ x: 0, y: 0, r: 0, vx: 0, vy: 0 }));
+  let goal = null, from = 0, raf = 0, last = 0;
+  const tick = now => {
+    const dt = Math.min(.032, (now - last) / 1000 || .016); last = now; let busy = false;
+    b.forEach((o, i) => {
+      const [x, y] = goal.at[i], lag = Math.abs(i / (N - 1) - from), k = 420 - 300 * lag, c = 2 * Math.sqrt(k) * .82;
+      o.vx += ((x - o.x) * k - o.vx * c) * dt; o.vy += ((y - o.y) * k - o.vy * c) * dt;
+      o.x += o.vx * dt; o.y += o.vy * dt; o.r += ((goal.on ? goal.r : 0) - o.r) * Math.min(1, dt * 14);
+      if (Math.abs(o.vx) + Math.abs(o.vy) > 2 || Math.abs(y - o.y) > .5 || Math.abs((goal.on ? goal.r : 0) - o.r) > .2) busy = true;
+    });
+    const top = Math.min(...b.map(o => o.y)) - 90, h = Math.max(...b.map(o => o.y)) + 90 - top, W = box.offsetWidth;
+    path.setAttribute('d', !busy && !goal.on ? '' : blob(b.map(o => [o.x, o.y - top, o.r]), W, h, 1, Math.min(170, W / 7)));
+    path.setAttribute('transform', `translate(0 ${top})`);
+    raf = busy ? requestAnimationFrame(tick) : 0;
+  };
+  const go = (row, e) => {
+    const p = box.getBoundingClientRect(), q = row.getBoundingClientRect(), h = q.height, x = q.left - p.left, y = q.top - p.top + h / 2;
+    const a = x + h * .31, s = (q.width - h * .62) / (N - 1), fresh = !goal || !goal.on;
+    goal = { on: true, r: Math.cbrt(s * h * h / 8) * .97, at: b.map((_, i) => [a + s * i, y]) };
+    from = e.clientX ? clamp((e.clientX - q.left) / q.width, 0, 1) : 0;
+    if (fresh || still.matches) b.forEach((o, i) => { [o.x, o.y] = goal.at[i]; o.vx = o.vy = 0; if (still.matches) o.r = goal.r; });
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  };
+  const off = () => { if (goal) { goal.on = false; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } } };
+  box.querySelectorAll('[data-row]').forEach(row => {
+    row.addEventListener('pointerenter', e => e.pointerType === 'mouse' && go(row, e));
+    row.addEventListener('focus', e => row.matches(':focus-visible') && go(row, e));
+    row.addEventListener('blur', off);
+  });
+  box.addEventListener('pointerleave', off);
+});
+
+/* ---------- Nemocnice a kluby: bubliny, které se slévají ---------- */
+document.querySelectorAll('[data-liquid]').forEach(ul => {
+  const path = underlay(ul), lis = [...ul.querySelectorAll('li')], cur = { x: 0, y: 0, r: 0, to: 0 }; let raf = 0, rects = [];
+  const draw = () => {
+    const balls = rects.flatMap(q => pill(...q));
+    if (cur.r > 3) balls.push([cur.x, cur.y, cur.r]);
+    path.setAttribute('d', blob(balls, ul.offsetWidth, ul.offsetHeight, 1, Math.min(170, Math.max(60, ul.offsetWidth / 7))));
+  };
+  const measure = () => { rects = lis.map(li => [li.offsetLeft, li.offsetTop, li.offsetWidth, li.offsetHeight]); draw(); };
+  const tick = () => { cur.r += (cur.to - cur.r) * .16; draw(); raf = Math.abs(cur.to - cur.r) > .3 ? requestAnimationFrame(tick) : 0; };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  ul.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || still.matches) return; const p = ul.getBoundingClientRect(); cur.x = e.clientX - p.left; cur.y = e.clientY - p.top; cur.to = 40; wake(); });
+  ul.addEventListener('pointerleave', () => { cur.to = 0; wake(); });
+  new ResizeObserver(measure).observe(ul); document.fonts.ready.then(measure);
+});
 
 /* ---------- Kroky: každý další blob se odlije z předchozího, jak čtete dál ---------- */
 const flowSvg = document.querySelector('[data-flow]');

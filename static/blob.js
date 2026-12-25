@@ -1,6 +1,6 @@
 /* Bloby: seznam kruhů [x, y, r] → jeden hladký obrys, ve kterém se blízké kruhy slévají.
    Stejnou funkci volá build (statický tvar bez JS) i prohlížeč (pohyb). */
-export function blob(balls, w, h, level = 1, cells = 60) {
+export function blob(balls, w, h, level = 1, cells = 60, surface) {
   const pad = 12, s = Math.max(w, h) / cells, nx = Math.ceil(w / s) + 2 * pad, ny = Math.ceil(h / s) + 2 * pad;
   const F = new Float32Array((nx + 1) * (ny + 1)), id = (i, j) => j * (nx + 1) + i;
   for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
@@ -8,6 +8,7 @@ export function blob(balls, w, h, level = 1, cells = 60) {
     if (i && j && i < nx && j < ny) for (const [bx, by, r] of balls) {
       const q = r * r / ((x - bx) ** 2 + (y - by) ** 2 + 1e-3); f += q * Math.sqrt(q);
     }
+    if (surface && j && i && i < nx) f += (surface(x) + 60) ** 3 / Math.max(1, y + 60) ** 3;   // hladina, do které se kapky vpíjejí
     F[id(i, j)] = f - level;
   }
   // průsečíky na hranách mřížky, spojené do smyček
@@ -47,6 +48,23 @@ export function blob(balls, w, h, level = 1, cells = 60) {
   }
   return out;
 }
+
+/** Pilulka x, y, w, h poskládaná z kruhů, aby se uměla slévat se sousedy. */
+export function pill(x, y, w, h) {
+  const r = h / 2, a = x + r * .62, b = x + w - r * .62, n = Math.max(1, Math.ceil((b - a) / (r * .75))), s = (b - a) / n;
+  const q = Math.cbrt(s * r * r / 2) * .97;
+  return Array.from({ length: n + 1 }, (_, i) => [a + s * i, y + r, q]);
+}
+
+/* Stékající hrany sekcí, rám 1440 × 170: hladina jako široká vlna a pár kapek. */
+const swell = (a, p, b, q) => x => 46 + a * Math.sin(x / 1440 * 2 * Math.PI * 1.15 + p) + b * Math.sin(x / 1440 * 2 * Math.PI * 2.3 + q);
+export const EDGES = [
+  [swell(26, .4, 12, 2), [[330, 104, 30], [1128, 92, 24], [1196, 136, 16]]],
+  [swell(28, 2.6, 10, .5), [[905, 122, 26], [838, 78, 15]]],
+  [swell(24, 4.4, 14, 1.2), [[640, 112, 28], [716, 140, 15], [150, 86, 18]]],
+];
+/* Fotka v rozcestníku: vpravo a nahoře jde za okraj, vlevo a dole se vlní (rám 1150 × 1000). */
+export const STAGE = [[900, 220, 500], [1170, 560, 330], [480, 560, 290], [330, 40, 215], [830, 800, 110], [88, 740, 50], [168, 900, 30]];
 
 /* Okna do fotek v úvodu stránek, rám 1000 × 860. */
 export const WINDOWS = {

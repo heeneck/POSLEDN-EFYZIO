@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import * as c from './content.mjs';
 import { privacy } from './privacy.mjs';
-import { blob, WINDOWS, POSES } from '../static/blob.js';
+import { blob, STAGE, EDGES, WINDOWS, POSES } from '../static/blob.js';
 
 const logo = JSON.parse(readFileSync(new URL('./logo.json', import.meta.url)));
 const T = lang => pair => (Array.isArray(pair) ? pair[lang === 'en' ? 1 : 0] : pair);
@@ -72,13 +72,33 @@ function shell({ slug, title, desc, body, lang, html, link, cls = '', extraLd = 
 <main id="obsah">
 ${body(L, root)}
 </main>
-${footer(t, L, slug)}
+${footer(t, L, slug, lang)}
 <div class="dock"><a href="tel:${c.firm.tel}">${t(['Zavolat', 'Call'])}</a>${slug === 'kontakt' ? `<a class="dock-main" href="mailto:${c.firm.email}">${t(['Napsat e-mail', 'Send an email'])}</a>` : `<a class="dock-main" href="${L('kontakt')}">${t(['Objednat se', 'Book a visit'])}</a>`}</div>
 <script type="module" src="${root}site.js"></script>
 </body>
 </html>
 `;
 }
+
+// Fotka v blobech: tvar je hotový už v HTML, JS ho jen rozhýbe. `ring` přidá kolem fotky vlnky eF Klubu.
+const frame = 'x="-60" y="-50" width="1120" height="960" preserveAspectRatio="xMidYMid slice"';
+const photoWindow = (root, file, alt, shape, { ring, shade, id = 'okno' } = {}) => `<svg class="window" data-window="${shape}" viewBox="0 0 1000 860" role="img" aria-label="${alt}">
+      ${ring ? `<clipPath id="${id}-v"><path data-level=".42" d="${blob(WINDOWS[shape], 1000, 860, .42)}"/></clipPath>
+      <image href="${root}img/vlnky.svg" x="-160" y="-160" width="1320" height="1180" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}-v)"/>` : ''}
+      <clipPath id="${id}"><path data-level="1" d="${blob(WINDOWS[shape], 1000, 860)}"/></clipPath>
+      <image href="${root}img/${file}.webp" ${frame} clip-path="url(#${id})"/>
+      ${shade ? `<linearGradient id="stin"><stop stop-color="#003b4a" stop-opacity=".9"/><stop offset=".5" stop-color="#003b4a" stop-opacity="0"/></linearGradient>
+      <rect x="-60" y="-50" width="1120" height="960" fill="url(#stin)" clip-path="url(#${id})"/>` : ''}
+    </svg>`;
+// Malé okno bez pohybu (ceník, odkazy na další služby)
+const miniWindow = (root, file, shape, id) => `<svg class="mini" viewBox="0 0 1000 860" aria-hidden="true"><clipPath id="${id}"><path d="${blob(WINDOWS[shape], 1000, 860)}"/></clipPath><image href="${root}img/${file}.webp" ${frame} clip-path="url(#${id})"/></svg>`;
+
+// Stékající hrana sekce
+const edges = EDGES.map(([level, drops]) => blob(drops, 1440, 170, 1, 240, level));
+const edge = (n, cls = '') => `<svg class="edge ${cls}" viewBox="0 0 1440 170" aria-hidden="true"><path d="${edges[n]}"/></svg>`;
+
+const phone = lang => (lang === 'cs' ? c.firm.phone.replace('+420 ', '') : c.firm.phone).replace(/ /g, '&nbsp;');
+const telLink = lang => `<a class="tel${lang === 'cs' ? '' : ' tel-long'}" href="tel:${c.firm.tel}">${phone(lang)}</a>`;
 
 const place = (p, t) => `<div class="place">
       <h3>${t(p.name)}</h3>
@@ -87,10 +107,11 @@ const place = (p, t) => `<div class="place">
       <a href="${mapLink(p)}" target="_blank" rel="noopener">${t(['Otevřít v mapách', 'Open in maps'])}<span class="sr">: ${p.street}</span></a>
     </div>`;
 
-const footer = (t, L, slug) => `<footer class="foot">
+const footer = (t, L, slug, lang) => `<footer class="foot">
+  ${edge(slug.length % 3, 'edge-up')}
   ${slug === 'kontakt' ? '' : `<div class="wrap foot-top">
     <h2>${t(['Pojďme začít společně', 'Let’s start together'])}</h2>
-    <a class="tel" href="tel:${c.firm.tel}">${c.firm.phone.replace(/ /g, '&nbsp;')}</a>
+    ${telLink(lang)}
     <div class="foot-grid">
       <div class="place">
         <h3>${t(['Objednání', 'Booking'])}</h3>
@@ -109,14 +130,6 @@ const footer = (t, L, slug) => `<footer class="foot">
 
 const reasonAlt = r => r.alt || c.groups.find(g => g.pose === r.pose).alt;
 
-// Fotka v blobech: tvar je hotový už v HTML, JS ho jen rozhýbe
-const photoWindow = (root, file, alt, shape) => `<svg class="window" data-window="${shape}" viewBox="0 0 1000 860" role="img" aria-label="${alt}">
-      <clipPath id="okno"><path data-level="1" d="${blob(WINDOWS[shape], 1000, 860)}"/></clipPath>
-      <image href="${root}img/${file}.webp" x="-60" y="-50" width="1120" height="960" preserveAspectRatio="xMidYMid slice" clip-path="url(#okno)"/>
-      <linearGradient id="stin"><stop stop-color="#003b4a" stop-opacity=".9"/><stop offset=".5" stop-color="#003b4a" stop-opacity="0"/></linearGradient>
-      <rect class="shade" x="-60" y="-50" width="1120" height="960" fill="url(#stin)" clip-path="url(#okno)"/>
-    </svg>`;
-
 /* ---------- Úvod ---------- */
 const home = o => shell({ ...o, slug: '', cls: 'p-home',
   title: ['eFYZiOTERAPEUT: fyzioterapie, prevence a sport v Praze', 'eFYZiOTERAPEUT: physiotherapy, prevention and sport in Prague'],
@@ -129,8 +142,9 @@ const home = o => shell({ ...o, slug: '', cls: 'p-home',
     <h1>${t(['Rozhýbeme<br>vás', 'Let’s get<br>you moving'])}</h1>
     <p>${t(['Fyzioterapie, prevence a sport na Praze 10. Cvičení v malých skupinách na Praze 9. Doporučení od lékaře nepotřebujete.', 'Physiotherapy, prevention and sport in Prague 10. Small-group exercise in Prague 9. No referral needed.'])}</p>
     <div class="acts"><a class="btn" href="${L('kontakt')}">${t(['Objednat se', 'Book a visit'])}</a><a class="more" href="#vyber">${t(['Vybrat službu', 'Choose a service'])}</a></div>
-    ${photoWindow(root, 'uraz', t(c.reasons[1].alt || c.groups[0].alt), 'a')}
+    ${photoWindow(root, 'uraz', t(c.reasons[1].alt || c.groups[0].alt), 'a', { shade: true })}
   </div>
+  ${edge(0)}
 </section>
 
 <section class="pick" id="vyber" aria-labelledby="vyber-h">
@@ -145,6 +159,7 @@ const home = o => shell({ ...o, slug: '', cls: 'p-home',
       </div></div>
     </div>`; }).join('\n    ')}
   </div>
+  <svg class="sr" aria-hidden="true"><clipPath id="platno" clipPathUnits="objectBoundingBox"><path transform="scale(${1 / 1150} ${1 / 1000})" d="${blob(STAGE, 1150, 1000)}"/></clipPath></svg>
   <div class="stage">
     ${c.reasons.map((r, n) => `<img src="${root}img/${r.pose}.webp" width="1150" height="1000" alt="${t(reasonAlt(r))}"${n ? ' loading="lazy"' : ' class="is-on"'}>`).join('\n    ')}
     <svg viewBox="0 0 1150 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="${blob(POSES.bolest, 1150, 1000, 1, 90)}"/></svg>
@@ -156,22 +171,29 @@ const home = o => shell({ ...o, slug: '', cls: 'p-home',
     <h2>${t(['Služby a ceny', 'Services and prices'])}</h2>
     <p>${t(['Nejsme smluvním poskytovatelem žádné zdravotní pojišťovny. Péči si hradíte sami a objednat se můžete přímo.', 'We are not contracted with any health insurance company. You pay for care yourself and can book directly.'])}</p>
   </div>
-  ${c.groups.map(g => `<div class="price-group">
-    <h3><a href="${L(g.page)}">${t(g.name)}</a></h3>
+  <div class="price-list" data-flowhover>
+  ${c.groups.map((g, n) => `<div class="price-group">
+    <h3><a href="${L(g.page)}">${t(g.name)}${miniWindow(root, g.pose, 'bca'[n], 'cena' + n)}</a></h3>
     <ul>
-      ${g.items.map(i => `<li><a href="${L(i.link || g.page)}${i.link ? '' : '#' + i.id}"><span>${t(i.name)}</span><span>${i.per ? t(['lekce ', 'class, ']) : ''}${t(i.time)}</span><span>${kc(i.price, o.lang)}</span></a></li>`).join('\n      ')}
+      ${g.items.map(i => `<li><a data-row href="${L(i.link || g.page)}${i.link ? '' : '#' + i.id}"><span>${t(i.name)}</span><span>${i.per ? t(['lekce ', 'class, ']) : ''}${t(i.time)}</span><span>${kc(i.price, o.lang)}</span></a></li>`).join('\n      ')}
     </ul>
   </div>`).join('\n  ')}
+  </div>
 </section>
 
 <section class="steps">
+  ${edge(1, 'edge-up')}
   <div class="wrap steps-in">
-    <h2>${t(['Od prvního telefonu k volnému pohybu', 'From the first call to free movement'])}</h2>
+    <div class="steps-head">
+      <h2>${t(['Od prvního telefonu k volnému pohybu', 'From the first call to free movement'])}</h2>
+      <a class="btn btn-dark" href="${L('kontakt')}">${t(['Domluvit první návštěvu', 'Arrange a first visit'])}</a>
+    </div>
     <svg data-flow viewBox="0 0 300 736" aria-hidden="true"><path d="${blob([[78, 92, 72], [216, 276, 90], [72, 460, 80], [198, 644, 100]], 300, 736)}"/></svg>
     <ol>
       ${c.steps.map(([h, p]) => `<li><h3>${t(h)}</h3><p>${t(p)}</p></li>`).join('\n      ')}
     </ol>
   </div>
+  ${edge(2)}
 </section>
 
 <section class="club">
@@ -185,8 +207,8 @@ const home = o => shell({ ...o, slug: '', cls: 'p-home',
     </dl>
     <a class="more" href="${L('skupinove-lekce')}">${t(['Prohlédnout lekce', 'See the classes'])}</a>
   </div>
-  <img class="club-wave" src="${root}img/vlnky.svg" alt="" width="731" height="1956" loading="lazy">
-  <img class="club-photo" src="${root}img/studio.webp" width="1800" height="1258" alt="${t(['Studio eF Klubu: dřevěná podlaha, žebřiny, gymnastické míče', 'The eF Club studio: wooden floor, wall bars, exercise balls'])}" loading="lazy">
+  ${edge(0)}
+  ${photoWindow(root, 'studio', t(['Studio eF Klubu: dřevěná podlaha, žebřiny, gymnastické míče', 'The eF Club studio: wooden floor, wall bars, exercise balls']), 'c', { ring: true, id: 'klub' })}
 </section>
 
 <section class="exp">
@@ -198,7 +220,10 @@ const home = o => shell({ ...o, slug: '', cls: 'p-home',
 </section>
 
 <section class="faq wrap">
-  <h2>${t(['Než přijdete', 'Before you come'])}</h2>
+  <div>
+    <h2>${t(['Než přijdete', 'Before you come'])}</h2>
+    <p>${t(['Nenašli jste odpověď? Zavolejte na', 'Didn’t find your answer? Call'])} <a href="tel:${c.firm.tel}">${phone(o.lang)}</a>${t([', rádi poradíme.', ' and we will gladly help.'])}</p>
+  </div>
   <div>
     ${c.faq.map(([q, a]) => `<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('\n    ')}
   </div>
@@ -206,8 +231,8 @@ const home = o => shell({ ...o, slug: '', cls: 'p-home',
   } });
 
 const lists = t => `<div class="exp-lists">
-      <ul>${c.hospitals.map(h => `<li>${t(h)}</li>`).join('')}</ul>
-      <ul>${c.clubs.map(([n, w]) => `<li>${t(n)} <span>${t(w)}</span></li>`).join('')}</ul>
+      <div><h3>${t(['Nemocnice', 'Hospitals'])}</h3><ul class="liquid" data-liquid>${c.hospitals.map(h => `<li>${t(h)}</li>`).join('')}</ul></div>
+      <div><h3>${t(['Sport', 'Sport'])}</h3><ul class="liquid" data-liquid>${c.clubs.map(([n, w]) => `<li>${t(n)} <span>${t(w)}</span></li>`).join('')}</ul></div>
     </div>`;
 
 const photoHero = (root, file, alt, shape, h1, lead, extra = '') => `<section class="hero sub">
@@ -217,6 +242,7 @@ const photoHero = (root, file, alt, shape, h1, lead, extra = '') => `<section cl
     ${extra && `<div class="acts">${extra}</div>`}
     ${photoWindow(root, file, alt, shape)}
   </div>
+  ${edge('abc'.indexOf(shape))}
 </section>`;
 
 /* ---------- Služby ---------- */
@@ -233,7 +259,8 @@ const service = g => o => shell({ ...o, slug: g.page, cls: 'p-service', title: g
   <p class="fine">${t(['Nejsme smluvním poskytovatelem zdravotních služeb žádné zdravotní pojišťovny. Terapii poskytujeme po dohodě s pacientem, s ohledem na zdravotní stav a doporučení ošetřujícího lékaře.', 'We are not contracted with any health insurance company. Therapy is agreed with the patient, with regard to their health and the recommendations of their doctor.'])}</p>
 </section>
 <nav class="next" aria-label="${t(['Další služby', 'Other services'])}">
-  ${rest.map(x => `<a href="${L(x.page)}"><span>${t(x.name)}</span><small>${t(x.lead)}</small></a>`).join('\n  ')}
+  ${edge((g.page.length + 1) % 3, 'edge-up')}
+  ${rest.map((x, n) => `<a href="${L(x.page)}">${miniWindow(root, x.pose, 'cb'[n], 'dalsi' + n)}<span>${t(x.name)}</span><small>${t(x.lead)}</small></a>`).join('\n  ')}
 </nav>`;
   } });
 
@@ -253,14 +280,14 @@ const club = o => shell({ ...o, slug: 'skupinove-lekce', cls: 'p-club',
   <p class="fine">${t(c.classNote)}</p>
 </section>
 <section class="club">
+  ${edge(1, 'edge-up')}
   <div class="club-text">
     <h2>${t(['Studio ve Vysočanech', 'The studio in Vysočany'])}</h2>
     <p>${c.places[1].street}<br>${t(c.places[1].city)}</p>
     <p>${t(c.places[1].note)}</p>
     <a class="more" href="${mapLink(c.places[1])}" target="_blank" rel="noopener">${t(['Otevřít v mapách', 'Open in maps'])}</a>
   </div>
-  <img class="club-wave" src="${root}img/vlnky.svg" alt="" width="731" height="1956" loading="lazy">
-  <img class="club-photo" src="${root}img/studio.webp" width="1800" height="1258" alt="${t(['Studio eF Klubu: dřevěná podlaha, žebřiny, gymnastické míče', 'The eF Club studio: wooden floor, wall bars, exercise balls'])}" loading="lazy">
+  ${photoWindow(root, 'studio', t(['Studio eF Klubu: dřevěná podlaha, žebřiny, gymnastické míče', 'The eF Club studio: wooden floor, wall bars, exercise balls']), 'c', { ring: true, id: 'klub' })}
 </section>`;
   } });
 
@@ -277,6 +304,7 @@ const about = o => shell({ ...o, slug: 'o-nas', cls: 'p-about',
     ${lists(t)}
     <p>${t(['K tomu ambulantní fyzioterapie a dlouholeté členství v České společnosti tělovýchovného lékařství.', 'Plus outpatient physiotherapy and long-standing membership of the Czech Society of Sports Medicine.'])}</p>
   </div>
+  ${edge(0)}
 </section>
 <section class="certs wrap">
   <h2>${t(['Vzdělání a certifikáty', 'Education and certificates'])}</h2>
@@ -284,7 +312,7 @@ const about = o => shell({ ...o, slug: 'o-nas', cls: 'p-about',
     ${c.certs.map(([n, w]) => `<li><strong>${t(n)}</strong><span>${t(w)}</span></li>`).join('\n    ')}
   </ul>
 </section>
-<section class="values"><div class="wrap">
+<section class="values">${edge(1, 'edge-up')}<div class="wrap">
   <h2>${t(['Jak pracujeme', 'How we work'])}</h2>
   <div class="values-in">${c.values.map(([n, w]) => `<div><h3>${t(n)}</h3><p>${t(w)}</p></div>`).join('')}</div>
 </div></section>`;
@@ -298,10 +326,10 @@ const contact = o => shell({ ...o, slug: 'kontakt', cls: 'p-contact',
     const t = T(o.lang);
     return `<section class="hero plain"><div class="wrap">
   <h1>${t(['Zavolejte nebo napište', 'Call or write'])}</h1>
-  <a class="tel" href="tel:${c.firm.tel}">${c.firm.phone.replace(/ /g, '&nbsp;')}</a>
+  ${telLink(o.lang)}
   <p class="contact-row"><a href="mailto:${c.firm.email}">${c.firm.email}</a><span>${t(c.firm.hours)}</span></p>
   <p>${t(['Stačí krátce popsat, co vás trápí, a kdy se vám to hodí. Domluvíme termín.', 'Just tell us briefly what the trouble is and when you are free. We will arrange a time.'])}</p>
-</div></section>
+</div>${edge(1)}</section>
 <section class="maps wrap">
   ${c.places.map(p => `<div>
     ${place(p, t).replace(/h3/g, 'h2')}
@@ -313,7 +341,7 @@ const contact = o => shell({ ...o, slug: 'kontakt', cls: 'p-contact',
 const gdpr = o => shell({ ...o, slug: 'ochrana-udaju', cls: 'p-doc',
   title: ['Ochrana osobních údajů | eFYZiOTERAPEUT', 'Privacy policy | eFYZiOTERAPEUT'],
   desc: ['Jaké osobní údaje eFYZiOTERAPEUT s.r.o. zpracovává, proč a jaká máte práva.', 'What personal data eFYZiOTERAPEUT s.r.o. processes, why, and what your rights are.'],
-  body: L => `<section class="hero plain"><div class="wrap"><h1>${T(o.lang)(['Ochrana osobních údajů', 'Privacy policy'])}</h1></div></section>
+  body: L => `<section class="hero plain"><div class="wrap"><h1>${T(o.lang)(['Ochrana osobních údajů', 'Privacy policy'])}</h1></div>${edge(2)}</section>
 <div class="doc wrap" lang="cs">${o.lang === 'en' ? '<p lang="en">This document is available in Czech only. Write to us and we will gladly explain anything in English.</p>' : ''}${privacy(L)}</div>` });
 
 export const pages = [
