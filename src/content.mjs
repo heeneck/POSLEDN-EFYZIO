@@ -17,7 +17,7 @@ export const places = [
     name: ['Ordinace', 'Clinic'],
     what: ['Fyzioterapie, prevence a sport', 'Physiotherapy, prevention and sport'],
     street: 'Chmelová 2920/6',
-    city: ['Praha 10 – Zahradní Město', 'Prague 10 – Zahradní Město'],
+    city: ['Praha 10 – Zahradní Město', 'Prague 10 – Zahradní Město'],
     zip: '106 00', locality: 'Praha 10', geo: [50.059112, 14.4971483],
   },
   {
@@ -25,7 +25,7 @@ export const places = [
     name: ['eF Klub', 'eF Club'],
     what: ['Fyzio jóga a cvičení', 'Physio yoga and exercise'],
     street: 'Čerpadlová 1034/2b',
-    city: ['Praha 9 – Vysočany', 'Prague 9 – Vysočany'],
+    city: ['Praha 9 – Vysočany', 'Prague 9 – Vysočany'],
     note: ['Vchod ze zadního ochozu budovy, za zásilkovými boxy.', 'Entrance from the rear gallery, past the parcel lockers.'],
     zip: '190 00', locality: 'Praha 9', geo: [50.100917, 14.5075796],
   },
@@ -39,9 +39,9 @@ export const groups = [
   {
     page: 'sluzby-fyzioterapie', pose: 'bolest',
     name: ['Fyzioterapie', 'Physiotherapy'],
-    title: ['Fyzioterapie Praha 10', 'Physiotherapy in Prague 10'],
+    title: ['Fyzioterapie Praha 10', 'Physiotherapy in Prague 10'],
     lead: ['Smyslem je návrat k běžným činnostem i ke sportu bez omezení.', 'The point is getting back to daily life and sport without limits.'],
-    desc: ['Terapie funkčních poruch, léčebná rehabilitace a kinezioterapie na Praze 10. 60 minut za 1 200 Kč, bez doporučení od lékaře.', 'Functional disorder therapy, rehabilitation and kinesiotherapy in Prague 10. 60 minutes, CZK 1,200, no referral needed.'],
+    desc: ['Terapie funkčních poruch, léčebná rehabilitace a kinezioterapie na Praze 10. 60 minut za 1 200 Kč, bez doporučení od lékaře.', 'Functional disorder therapy, rehabilitation and kinesiotherapy in Prague 10. 60 minutes, CZK 1,200, no referral needed.'],
     alt: ['Fyzioterapeut pracuje rukama se zády ležící pacientky', 'A physiotherapist working on the back of a patient lying on her side'],
     items: [
       { id: 'funkcni-poruchy', name: ['Terapie funkčních poruch', 'Functional disorder therapy'], price: 1200, time: m60,

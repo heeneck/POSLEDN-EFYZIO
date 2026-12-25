@@ -54,7 +54,7 @@ function shell({ slug, title, desc, body, lang, html, link, cls = '', extraLd = 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#006E89">
 <link rel="icon" href="${root}img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="${root}fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${root}fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}style.css">
 <script type="application/ld+json">${ld(lang)}</script>${extraLd}
 </head>
@@ -72,7 +72,7 @@ function shell({ slug, title, desc, body, lang, html, link, cls = '', extraLd = 
 <main id="obsah">
 ${body(L, root)}
 </main>
-${footer(t, L, slug, lang)}
+${footer(t, L, lang)}
 <div class="dock"><a href="tel:${c.firm.tel}">${t(['Zavolat', 'Call'])}</a>${slug === 'kontakt' ? `<a class="dock-main" href="mailto:${c.firm.email}">${t(['Napsat e-mail', 'Send an email'])}</a>` : `<a class="dock-main" href="${L('kontakt')}">${t(['Objednat se', 'Book a visit'])}</a>`}</div>
 <script type="module" src="${root}site.js"></script>
 </body>
@@ -107,9 +107,9 @@ const place = (p, t) => `<div class="place">
       <a href="${mapLink(p)}" target="_blank" rel="noopener">${t(['Otevřít v mapách', 'Open in maps'])}<span class="sr">: ${p.street}</span></a>
     </div>`;
 
-const footer = (t, L, slug, lang) => `<footer class="foot">
-  ${edge(slug.length % 3, 'edge-up')}
-  ${slug === 'kontakt' ? '' : `<div class="wrap foot-top">
+const footer = (t, L, lang) => `<footer class="foot">
+  ${edge(0, 'edge-up')}
+  <div class="wrap foot-top">
     <h2>${t(['Pojďme začít společně', 'Let’s start together'])}</h2>
     ${telLink(lang)}
     <div class="foot-grid">
@@ -120,7 +120,7 @@ const footer = (t, L, slug, lang) => `<footer class="foot">
       </div>
       ${c.places.map(p => place(p, t)).join('\n      ')}
     </div>
-  </div>`}
+  </div>
   <div class="wrap foot-end">
     <p>© 2026 ${c.firm.name}</p>
     <p><a href="${L('ochrana-udaju')}">${t(['Ochrana osobních údajů', 'Privacy policy'])}</a></p>
@@ -133,14 +133,14 @@ const reasonAlt = r => r.alt || c.groups.find(g => g.pose === r.pose).alt;
 /* ---------- Úvod ---------- */
 const home = o => shell({ ...o, slug: '', cls: 'p-home',
   title: ['eFYZiOTERAPEUT: fyzioterapie, prevence a sport v Praze', 'eFYZiOTERAPEUT: physiotherapy, prevention and sport in Prague'],
-  desc: ['Fyzioterapie na Praze 10 a cvičení v malých skupinách na Praze 9. Více než 20 let praxe, bez doporučení od lékaře. Zavolejte +420 732 860 551.', 'Physiotherapy in Prague 10 and small-group exercise in Prague 9. Over 20 years of practice, no referral needed. Call +420 732 860 551.'],
+  desc: ['Fyzioterapie na Praze 10 a cvičení v malých skupinách na Praze 9. Více než 20 let praxe, bez doporučení od lékaře. Zavolejte +420 732 860 551.', 'Physiotherapy in Prague 10 and small-group exercise in Prague 9. Over 20 years of practice, no referral needed. Call +420 732 860 551.'],
   extraLd: `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: T(o.lang)(q), acceptedAnswer: { '@type': 'Answer', text: T(o.lang)(a) } })) })}</script>`,
   body: (L, root) => {
     const t = T(o.lang);
     return `<section class="hero">
   <div class="hero-in">
     <h1>${t(['Rozhýbeme<br>vás', 'Let’s get<br>you moving'])}</h1>
-    <p>${t(['Fyzioterapie, prevence a sport na Praze 10. Cvičení v malých skupinách na Praze 9. Doporučení od lékaře nepotřebujete.', 'Physiotherapy, prevention and sport in Prague 10. Small-group exercise in Prague 9. No referral needed.'])}</p>
+    <p>${t(['Fyzioterapie, prevence a sport na Praze 10. Cvičení v malých skupinách na Praze 9. Doporučení od lékaře nepotřebujete.', 'Physiotherapy, prevention and sport in Prague 10. Small-group exercise in Prague 9. No referral needed.'])}</p>
     <div class="acts"><a class="btn" href="${L('kontakt')}">${t(['Objednat se', 'Book a visit'])}</a><a class="more" href="#vyber">${t(['Vybrat službu', 'Choose a service'])}</a></div>
     ${photoWindow(root, 'uraz', t(c.reasons[1].alt || c.groups[0].alt), 'a', { shade: true })}
   </div>
@@ -266,7 +266,7 @@ const service = g => o => shell({ ...o, slug: g.page, cls: 'p-service', title: g
 
 /* ---------- Cvičení ---------- */
 const club = o => shell({ ...o, slug: 'skupinove-lekce', cls: 'p-club',
-  title: ['Fyzio jóga a skupinové cvičení Praha 9 | eF Klub', 'Physio yoga and group exercise in Prague 9 | eF Club'],
+  title: ['Fyzio jóga a skupinové cvičení Praha 9 | eF Klub', 'Physio yoga and group exercise in Prague 9 | eF Club'],
   desc: ['Fyzio jóga a kinezioterapie v eF Klubu ve Vysočanech. Nejvýš 6 lidí, 45 minut, 300 Kč za lekci při předplacení kurzu.', 'Physio yoga and kinesiotherapy at eF Club in Vysočany. Six people at most, 45 minutes, CZK 300 per class with a prepaid course.'],
   body: (L, root) => {
     const t = T(o.lang);
@@ -304,7 +304,6 @@ const about = o => shell({ ...o, slug: 'o-nas', cls: 'p-about',
     ${lists(t)}
     <p>${t(['K tomu ambulantní fyzioterapie a dlouholeté členství v České společnosti tělovýchovného lékařství.', 'Plus outpatient physiotherapy and long-standing membership of the Czech Society of Sports Medicine.'])}</p>
   </div>
-  ${edge(0)}
 </section>
 <section class="certs wrap">
   <h2>${t(['Vzdělání a certifikáty', 'Education and certificates'])}</h2>
@@ -321,7 +320,7 @@ const about = o => shell({ ...o, slug: 'o-nas', cls: 'p-about',
 /* ---------- Kontakt ---------- */
 const contact = o => shell({ ...o, slug: 'kontakt', cls: 'p-contact',
   title: ['Kontakt a objednání | eFYZiOTERAPEUT Praha', 'Contact and booking | eFYZiOTERAPEUT Prague'],
-  desc: ['Objednejte se na +420 732 860 551 nebo info@e-fyzioterapeut.cz. Ordinace Chmelová 2920/6, Praha 10. eF Klub Čerpadlová 1034/2b, Praha 9.', 'Book on +420 732 860 551 or info@e-fyzioterapeut.cz. Clinic at Chmelová 2920/6, Prague 10. eF Club at Čerpadlová 1034/2b, Prague 9.'],
+  desc: ['Objednejte se na +420 732 860 551 nebo info@e-fyzioterapeut.cz. Ordinace Chmelová 2920/6, Praha 10. eF Klub Čerpadlová 1034/2b, Praha 9.', 'Book on +420 732 860 551 or info@e-fyzioterapeut.cz. Clinic at Chmelová 2920/6, Prague 10. eF Club at Čerpadlová 1034/2b, Prague 9.'],
   body: () => {
     const t = T(o.lang);
     return `<section class="hero plain"><div class="wrap">

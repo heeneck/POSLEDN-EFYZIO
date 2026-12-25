@@ -14,4 +14,4 @@ Statický web, česky v kořeni a anglicky v `/en`. Bez závislostí, stačí No
 - `static/site.js`: pohyb blobů, rozcestník, menu, mapy.
 - `static/style.css`: barvy, písmo a rozměry jsou nahoře v `:root`.
 
-Písma Anybody a Instrument Sans jsou uložená v `static/fonts` (licence OFL).
+Písma Unbounded a Instrument Sans jsou uložená v `static/fonts` (licence OFL).
