@@ -8,7 +8,7 @@
 :root {
   --teal: #006e89;       /* barva páteře v logu */
   --deep: #003b4a;
-  --pale: #c6dddf;       /* světlá z vlnek eF Klubu */
+  --pale: #c6dddf;       /* světlá z vlnek klubu Ohyb */
   --ink: #16262b;
   --soft: #4a5d63;
   --white: #fff;
@@ -64,8 +64,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- Hlavička: logo a jedna kapsle s odkazy, stejná jako spodní lišta na mobilu ---------- */
 .head { position: absolute; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s3) var(--gap); color: var(--white); --ink-logo: var(--white); --mark: var(--white); }
 .head-logo { flex: none; border-radius: 4px; }
-.logo { width: clamp(9.5rem, 14vw, 11rem); overflow: visible; }
-.logo path { fill-rule: evenodd; } .logo-ink { fill: var(--ink-logo); } .logo-mark { fill: var(--mark); }
+.logo { width: 6.5rem; height: auto; overflow: visible; }
+.logo-ink { fill: var(--ink-logo); } .logo-mark { fill: var(--mark); fill-rule: evenodd; }
 .bar { display: flex; align-items: center; padding: var(--s1); border-radius: 99px; background: var(--white); color: var(--ink); --focus: var(--teal); }
 .head nav { display: flex; align-items: center; padding-right: var(--s1); }
 .head nav a { display: flex; align-items: center; min-height: 2.5rem; padding: 0 .65rem; border-radius: 99px; text-decoration: none; font-size: var(--t-small); font-weight: 600; white-space: nowrap; transition: background var(--fast) var(--out); }
@@ -79,7 +79,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* po odscrollování: všechno v jedné kapsli */
 .head.is-float { position: fixed; inset: .75rem 0 auto; width: fit-content; margin-inline: auto; padding: 0 0 0 var(--s4); border-radius: 99px; background: var(--white); color: var(--ink); --ink-logo: var(--ink); --mark: var(--teal); --focus: var(--teal); box-shadow: 0 6px 24px rgb(0 40 50 / .2); transform: translateY(calc(-100% - 2rem)); visibility: hidden; transition: transform var(--base) var(--out), visibility 0s var(--base); }
 .head.is-float.is-shown, .head.is-float:focus-within { transform: none; visibility: visible; transition-delay: 0s; }
-.head.is-float .logo { width: 8.5rem; }
+.head.is-float .logo { width: 5rem; }
 
 /* ---------- Úvod ---------- */
 .hero { background: var(--teal); color: var(--white); position: relative; z-index: 2; overflow-x: clip; fill: var(--teal); }
@@ -150,7 +150,7 @@ a:hover > .mini { transform: rotate(-4deg) scale(1.03); }
 .steps li { padding-block: var(--s3); }
 .steps li p { margin-top: var(--s2); max-width: 36ch; }
 
-/* ---------- eF Klub ---------- */
+/* ---------- Klub ---------- */
 .club { position: relative; z-index: 1; background: var(--teal); fill: var(--teal); color: var(--white); overflow-x: clip; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--gap); align-items: center; padding: calc(var(--band) + 7rem) 0 var(--band) max(var(--gap), (100vw - 84rem) / 2); }
 .club-text { display: grid; gap: var(--s4); justify-items: start; }
 .club-text p { max-width: 27em; }

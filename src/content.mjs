@@ -4,7 +4,7 @@
 export const SITE = 'https://e-fyzioterapeut.cz'; // produkční doména pro canonical a sitemap
 
 export const firm = {
-  name: 'eFYZiOTERAPEUT s.r.o.',
+  name: 'eFYZiOTERAPEUT s.r.o.', // právní název provozovatele, značka webu je Ohyb
   phone: '+420 732 860 551',
   tel: '+420732860551',
   email: 'info@e-fyzioterapeut.cz',
@@ -22,7 +22,7 @@ export const places = [
   },
   {
     id: 'efklub',
-    name: ['eF Klub', 'eF Club'],
+    name: ['Klub Ohyb', 'Ohyb Club'],
     what: ['Fyzio jóga a cvičení', 'Physio yoga and exercise'],
     street: 'Čerpadlová 1034/2b',
     city: ['Praha 9 – Vysočany', 'Prague 9 – Vysočany'],
@@ -58,7 +58,7 @@ export const groups = [
     title: ['Prevence a fyzio masáž Praha', 'Prevention and physio massage in Prague'],
     lead: ['Vyšetříme tělo jako celek, abychom riziko obtíží našli včas.', 'We examine the body as a whole to spot the risk of trouble early.'],
     desc: ['Fyzio konzultace se screeningem pohybového aparátu, fyzio masáž a fyzio jóga v Praze. Předcházejte bolesti zad a zraněním.', 'Physio consultation with movement screening, physio massage and physio yoga in Prague.'],
-    alt: ['Studio eF Klubu s žebřinami a míči', 'The eF Club studio with wall bars and exercise balls'],
+    alt: ['Studio klubu Ohyb s žebřinami a míči', 'The Ohyb Club studio with wall bars and exercise balls'],
     items: [
       { id: 'konzultace', name: ['Fyzio konzultace', 'Physio consultation'], price: 2400, time: ['2× 60 minut', '2× 60 minutes'],
         text: ['Screening pohybového aparátu, který ukáže riziko úrazu nebo pohybových obtíží. Základem je cílené kineziologické vyšetření celého těla. Fyzioterapeut výsledek vyhodnotí a sestaví z něj váš pohybový plán.', 'A movement screening that shows your risk of injury or movement problems. It is based on a targeted examination of the whole body. The physiotherapist evaluates the results and builds your movement plan from them.'] },
@@ -107,7 +107,7 @@ export const reasons = [
   { pose: 'prevence', label: ['Nechci, aby to začalo bolet', 'I want to stay pain-free'], group: 1, item: 0,
     text: ['Dvě návštěvy: vyšetření celého těla a pohybový plán, který z něj vyjde.', 'Two visits: an examination of the whole body and the movement plan that comes out of it.'] },
   { pose: 'skupina', label: ['Chci cvičit ve skupině', 'I want to exercise in a group'], group: 1, item: 2, page: 'skupinove-lekce',
-    text: ['Fyzio jóga v eF Klubu ve Vysočanech. Nejvýš šest lidí a fyzioterapeut, který na vás vidí.', 'Physio yoga at eF Club in Vysočany. Six people at most and a physiotherapist who can see you.'],
+    text: ['Fyzio jóga v klubu Ohyb ve Vysočanech. Nejvýš šest lidí a fyzioterapeut, který na vás vidí.', 'Physio yoga at Ohyb Club in Vysočany. Six people at most and a physiotherapist who can see you.'],
     alt: ['Tři ženy v předklonu na podložkách', 'Three women in a forward bend on mats'] },
 ];
 
