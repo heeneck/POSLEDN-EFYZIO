@@ -59,6 +59,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .btn:active { transform: scale(.97); }
 .more { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; }
 .more:hover { text-decoration-thickness: 4px; }
+.acts .more { text-decoration: none; }
 .fine { font-size: var(--t-small); color: var(--soft); }
 
 /* ---------- Hlavička: logo a jedna kapsle s odkazy, stejná jako spodní lišta na mobilu ---------- */

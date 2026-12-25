@@ -172,7 +172,6 @@ const home = o => shell({ ...o, slug: '', cls: 'p-home',
 <section class="prices wrap" id="sluzby">
   <div class="split">
     <h2>${t(['Služby a ceny', 'Services and prices'])}</h2>
-    <p>${t(['Nejsme smluvním poskytovatelem žádné zdravotní pojišťovny. Péči si hradíte sami a objednat se můžete přímo.', 'We are not contracted with any health insurance company. You pay for care yourself and can book directly.'])}</p>
   </div>
   <div class="price-list" data-flowhover>
   ${c.groups.map((g, n) => `<div class="price-group">
